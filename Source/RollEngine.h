@@ -25,6 +25,9 @@ namespace mroll
         float pitch = 0.0f;      // semitonos que sube al final (0-12)
         float filter = 0.5f;     // 0 = sin filtro; 1 = empieza muy cerrado (pasa-bajos que se abre)
         bool reverse = false;    // el último golpe va al revés y entra en el drop
+        bool land = true;        // LAND: el roll se ajusta para que el siguiente golpe caiga justo en el drop
+        double gap = 0.0;        // END GAP: silencio antes del drop, en negras (0, 0.5, 1 o 2)
+        bool ring = false;       // TAIL: false = corta en seco, true = el último golpe suena entero
     };
 
     struct Hit
@@ -47,6 +50,13 @@ namespace mroll
     };
 
     double totalBeats (const Settings&);
+    double rollEnd (const Settings&);            // donde acaba el roll (antes del reverse y del END GAP)
+    double gapBeats (int index);                 // 0 OFF, 1 = 1/8, 2 = 1/4, 3 = 1/2
+
+    // Sonidos de serie de MINDROLL (sintetizados aquí, propios). Índice 1..kStockCount; 0 = el sonido del usuario.
+    constexpr int kStockCount = 8;
+    const char* stockName (int index);
+    juce::AudioBuffer<float> makeStock (int index, double sr);
     std::vector<Hit> planHits (const Settings&);
     Source prepareSource (const juce::AudioBuffer<float>& in, double sr, double maxSeconds = 4.0);
     // El trozo elegido a mano con los tiradores de la onda (a y b de 0 a 1).

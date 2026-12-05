@@ -65,6 +65,8 @@ public:
     std::function<void (const juce::String&)> onToast;
 
     bool lightTheme = false;
+    juce::String locks;                  // candados de RANDOMIZE (los guarda la interfaz con el proyecto)
+    int stockIndex() const { return loadedStock; }
     void saveGlobal();
 
 private:
@@ -82,6 +84,9 @@ private:
     mroll::Settings settings() const;
     void loadGlobal();
     bool setSourceFromBuffer (const juce::AudioBuffer<float>&, double sr, const juce::String& name);
+    void loadStock (int index);
+    void markCustom();
+    int loadedStock = -1;                // sonido de serie cargado (0 = el del usuario, -1 = aún nada)
 
     mroll::Source source;
     mroll::Line line = mroll::shapeLine (mroll::Expo);   // solo hilo de mensajes
@@ -115,6 +120,8 @@ private:
     std::atomic<float>* pG0 = nullptr; std::atomic<float>* pG1 = nullptr;
     std::atomic<float>* pPitch = nullptr; std::atomic<float>* pFilter = nullptr;
     std::atomic<float>* pRev = nullptr; std::atomic<float>* pSbpm = nullptr;
+    std::atomic<float>* pLand = nullptr; std::atomic<float>* pGap = nullptr;
+    std::atomic<float>* pTail = nullptr; std::atomic<float>* pStock = nullptr;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MOProcessor)
 };

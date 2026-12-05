@@ -3,6 +3,8 @@
 
 using APVTS = juce::AudioProcessorValueTreeState;
 
+static const char* const kIds[] { "len", "sstart", "send", "gate0", "gate1", "pitch", "filter", "reverse", "land", "gap", "tail", "stock", "sbpm" };
+
 
 APVTS::ParameterLayout MOProcessor::layout()
 {
@@ -17,6 +19,13 @@ APVTS::ParameterLayout MOProcessor::layout()
     l.add (std::make_unique<juce::AudioParameterInt> (PID { "pitch", 1 }, "Pitch Up", 0, 12, 0, juce::AudioParameterIntAttributes().withLabel ("st")));
     l.add (std::make_unique<juce::AudioParameterFloat> (PID { "filter", 1 }, "Filter", juce::NormalisableRange<float> (0.0f, 1.0f), 0.5f, pct));
     l.add (std::make_unique<juce::AudioParameterBool> (PID { "reverse", 1 }, "Reverse Last Hit", false));
+    l.add (std::make_unique<juce::AudioParameterBool> (PID { "land", 1 }, "Land On Drop", true));
+    l.add (std::make_unique<juce::AudioParameterChoice> (PID { "gap", 1 }, "End Gap", juce::StringArray { "OFF", "1/8", "1/4", "1/2" }, 0));
+    l.add (std::make_unique<juce::AudioParameterChoice> (PID { "tail", 1 }, "Tail", juce::StringArray { "CUT", "RING" }, 0));
+    {
+        juce::StringArray names; for (int i = 0; i <= mroll::kStockCount; ++i) names.add (mroll::stockName (i));
+        l.add (std::make_unique<juce::AudioParameterChoice> (PID { "stock", 1 }, "Sound", names, 1));
+    }
     l.add (std::make_unique<juce::AudioParameterFloat> (PID { "sbpm", 1 }, "BPM (standalone)", juce::NormalisableRange<float> (60.0f, 200.0f, 0.1f), 124.0f));
     return l;
 }
@@ -30,7 +39,9 @@ MOProcessor::MOProcessor()
     pG0 = apvts.getRawParameterValue ("gate0");    pG1 = apvts.getRawParameterValue ("gate1");
     pPitch = apvts.getRawParameterValue ("pitch"); pFilter = apvts.getRawParameterValue ("filter");
     pRev = apvts.getRawParameterValue ("reverse"); pSbpm = apvts.getRawParameterValue ("sbpm");
-    for (auto id : { "len", "sstart", "send", "gate0", "gate1", "pitch", "filter", "reverse", "sbpm" }) apvts.addParameterListener (id, this);
+    pLand = apvts.getRawParameterValue ("land"); pGap = apvts.getRawParameterValue ("gap");
+    pTail = apvts.getRawParameterValue ("tail"); pStock = apvts.getRawParameterValue ("stock");
+    for (auto id : kIds) apvts.addParameterListener (id, this);
     loadGlobal();
     startTimerHz (10);
 }
@@ -39,7 +50,7 @@ MOProcessor::~MOProcessor()
 {
     stopTimer();
     cancelPendingUpdate();
-    for (auto id : { "len", "sstart", "send", "gate0", "gate1", "pitch", "filter", "reverse", "sbpm" }) apvts.removeParameterListener (id, this);
+    for (auto id : kIds) apvts.removeParameterListener (id, this);
 }
 
 // ------------------------------------------------------------------ ajustes globales (tema)
@@ -167,11 +178,21 @@ mroll::Settings MOProcessor::settings() const
     s.pitch = std::round (pPitch->load());
     s.filter = pFilter->load();
     s.reverse = pRev->load() > 0.5f;
+    s.land = pLand->load() > 0.5f;
+    s.gap = mroll::gapBeats ((int) std::round (pGap->load()));
+    s.ring = pTail->load() > 0.5f;
     return s;
 }
 
 void MOProcessor::timerCallback()
 {
+    // SOUND: un sonido de serie elegido (desde la interfaz, un preset, Undo o el host)
+    const int st = (int) std::round (pStock->load());
+    if (st != loadedStock)
+    {
+        loadedStock = st;
+        if (st > 0) loadStock (st);
+    }
     if (build != nullptr && std::abs (build->bpm - currentBpm()) > 0.01) dirty = true;
     // los builds viejos se liberan cuando lleva parado dos vueltas del timer (el audio ya no los lee)
     stoppedTicks = prevState.load() == 0 ? stoppedTicks + 1 : 0;
@@ -217,6 +238,7 @@ void MOProcessor::handleAsyncUpdate()
         if (w != nullptr) w->writeFromAudioSampleBuffer (cap, 0, cap.getNumSamples());
         else delete mos;
     }
+    markCustom();
     if (onToast) onToast ("Captured");
 }
 
@@ -240,6 +262,19 @@ bool MOProcessor::setSourceFromBuffer (const juce::AudioBuffer<float>& in, doubl
     return true;
 }
 
+void MOProcessor::loadStock (int index)
+{
+    auto b = mroll::makeStock (index, 48000.0);
+    loadedStock = index;
+    if (setSourceFromBuffer (b, 48000.0, mroll::stockName (index))) sourceBytes.reset();
+}
+
+void MOProcessor::markCustom()
+{
+    loadedStock = 0;
+    setParam ("stock", 0.0f);
+}
+
 juce::String MOProcessor::loadBytes (const juce::MemoryBlock& mb, const juce::String& name)
 {
     juce::AudioFormatManager fm; fm.registerBasicFormats();
@@ -252,6 +287,7 @@ juce::String MOProcessor::loadBytes (const juce::MemoryBlock& mb, const juce::St
     if (! setSourceFromBuffer (b, r->sampleRate, juce::File::createFileWithoutCheckingPath (name).getFileNameWithoutExtension()))
         return "That file is silent";
     sourceBytes = mb;
+    markCustom();
     return {};
 }
 
@@ -260,6 +296,7 @@ void MOProcessor::clearSource()
     prevState = 0;
     source = {};
     sourceName = {}; sourceBytes.reset(); wave.clear();
+    markCustom();
     rerender();
     if (onSourceChanged) onSourceChanged();
 }
@@ -351,6 +388,7 @@ juce::var MOProcessor::sourceInfo() const
     o->setProperty ("loaded", source.valid());
     if (! source.valid()) return juce::var (o);
     o->setProperty ("name", sourceName);
+    o->setProperty ("stock", loadedStock);
     o->setProperty ("dur", source.buf.getNumSamples() / source.sr);
     juce::Array<juce::var> w; for (auto v : wave) w.add (std::round (v * 1000.0f) / 1000.0f);
     o->setProperty ("wave", w);
@@ -362,6 +400,8 @@ juce::var MOProcessor::planVar() const
     auto* o = new juce::DynamicObject();
     const auto s = settings();
     o->setProperty ("total", mroll::totalBeats (s));
+    o->setProperty ("end", mroll::rollEnd (s));
+    o->setProperty ("gapAt", mroll::totalBeats (s) - s.gap);
     o->setProperty ("bpm", std::round (currentBpm() * 10.0) / 10.0);
     juce::Array<juce::var> hs;
     double longest = 0;
@@ -388,7 +428,8 @@ void MOProcessor::getStateInformation (juce::MemoryBlock& dest)
     auto st = apvts.copyState();
     juce::StringArray pts; for (auto [x, y] : line) pts.add (juce::String (x, 4) + "," + juce::String (y, 4));
     st.setProperty ("line", pts.joinIntoString (";"), nullptr);
-    if (source.valid() && sourceBytes.getSize() > 0 && sourceBytes.getSize() < 40u * 1024u * 1024u)
+    st.setProperty ("locks", locks, nullptr);
+    if (loadedStock == 0 && source.valid() && sourceBytes.getSize() > 0 && sourceBytes.getSize() < 40u * 1024u * 1024u)
     {
         st.setProperty ("sname", sourceName, nullptr);
         st.setProperty ("sdata", sourceBytes.toBase64Encoding(), nullptr);
@@ -404,7 +445,14 @@ void MOProcessor::setStateInformation (const void* d, int size)
     const auto name = st.getProperty ("sname", "").toString();
     const auto b64 = st.getProperty ("sdata", "").toString();
     const auto ln = st.getProperty ("line", "").toString();
-    st.removeProperty ("sname", nullptr); st.removeProperty ("sdata", nullptr); st.removeProperty ("line", nullptr);
+    locks = st.getProperty ("locks", "").toString();
+    st.removeProperty ("sname", nullptr); st.removeProperty ("sdata", nullptr); st.removeProperty ("line", nullptr); st.removeProperty ("locks", nullptr);
+    // proyectos de la 0.3 (sin SOUND guardado): si traen su sonido, es el del usuario
+    if (b64.isNotEmpty() && ! st.getChildWithProperty ("id", "stock").isValid())
+    {
+        juce::ValueTree pv ("PARAM"); pv.setProperty ("id", "stock", nullptr); pv.setProperty ("value", 0.0f, nullptr);
+        st.appendChild (pv, nullptr);
+    }
     if (ln.isNotEmpty())
     {
         mroll::Line l;
@@ -416,7 +464,23 @@ void MOProcessor::setStateInformation (const void* d, int size)
     if (b64.isNotEmpty())
     {
         juce::MemoryBlock mb;
-        if (mb.fromBase64Encoding (b64)) loadBytes (mb, name + ".wav");
+        if (mb.fromBase64Encoding (b64))
+        {
+            const float a = pS0->load(), b = pS1->load();
+            loadBytes (mb, name + ".wav");
+            setParam ("sstart", a); setParam ("send", b);   // el recorte guardado se respeta
+        }
+    }
+    else
+    {
+        const int st2 = (int) std::round (pStock->load());
+        if (st2 > 0)
+        {
+            const float a = pS0->load(), b = pS1->load();
+            loadStock (st2);
+            setParam ("sstart", a); setParam ("send", b);
+        }
+        else if (source.valid()) clearSource();
     }
     dirty = true;
 }

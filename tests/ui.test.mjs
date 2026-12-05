@@ -57,7 +57,7 @@ await page.screenshot({ path: out + '-dark.png' });
 
 // todos los botones de una fila con el mismo tamaño
 const sizes = async sel => page.$$eval(sel, els => els.map(e => Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height)));
-for (const sel of ['.btns3 button', '#bars button', '#shape button', '.row.end button.tr']) { const s = await sizes(sel); ok(new Set(s).size === 1, 'mismo tamaño en ' + sel + ' (' + s.join(', ') + ')'); }
+for (const sel of ['.btns3 button', '#bars button', '#shape button', '.row.end button.tr', '#gapseg button', '#tailseg button', '.kl [data-lock]', '.ptitle button', '#rand, .row.end button.tr, #land']) { const s = await sizes(sel); ok(new Set(s).size === 1, 'mismo tamaño en ' + sel + ' (' + s.join(', ') + ')'); }
 
 // LENGTH y ROLL mandan el parámetro con su gesto
 await clear();
@@ -200,10 +200,79 @@ const bpmS = (await sent()).filter(([e, o]) => e === 'moSet' && o.id === 'sbpm')
 ok(bpmS && bpmS[1].v > 124, 'en la app sola el BPM se arrastra (' + (bpmS && bpmS[1].v) + ')');
 await fire('moSettings', { standalone: false });
 
+
+// ---------- 0.4: presets, RANDOM con candados, SOUNDS, LAND, END GAP y TAIL ----------
+await fire('moState', { p: { ...params, reverse: 0, land: 1, gap: 0, tail: 0, stock: 1 } });
+await fire('moSource', { loaded: true, name: 'SNARE', stock: 1, dur: 0.3, wave });
+await page.click('#pre');
+ok(await page.isVisible('#premenu.show'), 'PRESET abre la lista');
+ok((await page.locator('#premenu button').count()) === 12, '12 presets');
+await clear();
+await page.click('#premenu button:has-text("TEASE")');
+s = await sent();
+ok(s.some(([e, o]) => e === 'moSet' && o.id === 'gap' && o.v === 3) && s.some(([e]) => e === 'moLine'), 'el preset TEASE manda su línea y END GAP 1/2');
+ok(!s.some(([e, o]) => e === 'moSet' && o.id === 'stock'), 'TEASE usa SNARE: no cambia el sonido');
+ok((await page.textContent('#pret')) === 'TEASE' && await page.isHidden('#premenu.show'), 'el preset elegido sale en la caja y el menú se cierra');
+await clear();
+await page.click('#pre'); await page.click('#premenu button:has-text("CLAP STORM")');
+s = await sent();
+ok(s.some(([e, o]) => e === 'moSet' && o.id === 'stock' && o.v === 2), 'CLAP STORM con un sonido de serie cambia a CLAP');
+await fire('moState', { p: { stock: 0 } });
+await clear();
+await page.click('#pre'); await page.click('#premenu button:has-text("STAB CLIMB")');
+ok(!(await sent()).some(([e, o]) => e === 'moSet' && o.id === 'stock'), 'con un sonido propio el preset no lo cambia');
+await page.keyboard.press('Control+z');
+ok((await page.textContent('#pret')) === 'CLAP STORM', 'Cmd+Z vuelve al preset anterior (' + await page.textContent('#pret') + ')');
+await fire('moState', { p: { stock: 1 } });
+
+// SOUNDS
+await clear();
+await page.click('#sounds');
+ok(await page.isVisible('#sndmenu.show') && (await page.locator('#sndmenu button').count()) === 8, 'SOUNDS abre los 8 sonidos de serie');
+await page.click('#sndmenu button:has-text("VOX")');
+s = await sent();
+ok(s.some(([e, o]) => e === 'moSet' && o.id === 'stock' && o.v === 5) && s.some(([e, o]) => e === 'moSet' && o.id === 'send' && o.v === 1), 'elegir VOX manda stock=5 y el sonido entero');
+
+// candados y RANDOM
+await clear();
+await page.click('.bldp [data-lock="line"]');
+await page.click('[data-lock="pitch"]');
+let lk = (await sent()).filter(([e]) => e === 'moLocks').pop();
+ok(lk && lk[1].locks === 'line,pitch', 'los candados se guardan en el plugin (' + (lk && lk[1].locks) + ')');
+ok(await page.locator('[data-lock="pitch"].on').count() === 1, 'el candado de PITCH se ve cerrado');
+await clear();
+for (let i = 0; i < 5; i++) await page.click('#rand');
+s = await sent();
+ok(!s.some(([e]) => e === 'moLine') && !s.some(([e, o]) => e === 'moSet' && o.id === 'pitch'), 'RANDOM no toca la línea ni el PITCH con candado');
+ok(s.some(([e, o]) => e === 'moSet' && o.id === 'gate0') && s.some(([e, o]) => e === 'moSet' && o.id === 'filter') && s.some(([e, o]) => e === 'moSet' && o.id === 'gap'), 'RANDOM cambia lo demás');
+ok(s.some(([e, o]) => e === 'moSet' && o.id === 'stock'), 'RANDOM cambia el sonido de serie');
+await page.click('.bldp [data-lock="line"]'); await clear();
+await page.click('#rand');
+const rl = (await sent()).filter(([e]) => e === 'moLine').pop();
+ok(rl && rl[1].pts[0][0] === 0 && rl[1].pts[rl[1].pts.length - 1][0] === 1 && rl[1].pts.every((p, i, a) => !i || p[1] >= a[i - 1][1]), 'sin candado RANDOM dibuja una línea nueva que acelera (' + (rl && JSON.stringify(rl[1].pts)) + ')');
+await page.click('[data-lock="pitch"]');
+await fire('moSettings', { locks: 'sound,end' });
+ok(await page.locator('[data-lock].on').count() === 2, 'al abrir el proyecto vuelven los candados');
+await fire('moSettings', { locks: '' });
+
+// LAND, END GAP y TAIL
+await clear();
+ok(await page.locator('#land.on').count() === 1, 'LAND encendido por defecto');
+await page.click('#land');
+ok((await sent()).some(([e, o]) => e === 'moSet' && o.id === 'land' && o.v === 0), 'LAND se apaga');
+await clear();
+await page.click('#gapseg button:has-text("1/4")'); await page.click('#tailseg button:has-text("RING")');
+s = await sent();
+ok(s.some(([e, o]) => e === 'moSet' && o.id === 'gap' && o.v === 2) && s.some(([e, o]) => e === 'moSet' && o.id === 'tail' && o.v === 1), 'END GAP 1/4 y TAIL RING');
+await fire('moPlan', { total: 8, end: 6.5, gapAt: 7, bpm: 126, hits: [...hits.filter(h => h[0] < 6.5).map(h => [h[0], Math.min(h[1], 6.5 - h[0]), h[2], h[3], 0, h[5]]), [6.5, .5, 1, 5, 1, 8]], use: .6, line });
+await page.screenshot({ path: out + '-gap.png' });
+await fire('moState', { p: { ...params, reverse: 0, land: 1, gap: 0, tail: 0, stock: 1 } });
+await fire('moPlan', { total: 8, bpm: 126, hits, use: 0.62, line });
+
 // settings y tema claro
 await page.click('#gear');
 ok(await page.isVisible('#modal.show'), 'Settings se abre');
-ok((await page.textContent('#ver')) === '0.3.0', 'Settings enseña la versión');
+ok((await page.textContent('#ver')) === '0.4.0', 'Settings enseña la versión');
 await clear();
 await page.click('#theme button:nth-child(2)');
 ok((await sent()).some(([e, o]) => e === 'moSettings' && o.theme === 'light'), 'el tema claro se guarda en el plugin');

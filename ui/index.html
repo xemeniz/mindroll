@@ -134,9 +134,58 @@ header .logo small{display:block;font-size:9.5px!important;font-weight:600!impor
 header .hr{margin-left:auto}
 /* ===== fin MIND SKIN ===== */
 
+/* MINDROLL 0.4: menús, candados y columna END */
+.hl .vsep{height:26px;align-self:center}
+.val.pre{width:200px;justify-content:space-between;padding:0 12px;cursor:pointer;font-weight:800}
+.val.pre span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.06em}
+.val.pre::after{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);opacity:.7;flex:none;margin-left:8px}
+#rand{width:112px}
+.menu{position:fixed;z-index:9300;display:none;background:var(--bg1);border:1px solid var(--panb);border-radius:12px;padding:6px;box-shadow:0 14px 34px rgba(0,0,0,.45);gap:4px}
+html.light .menu{background:#fff}
+.menu.show{display:grid}
+.menu button{height:30px;width:100%;text-align:left;padding:0 10px;font-size:12px}
+.menu .mh{font-size:9.5px;letter-spacing:.16em;color:var(--mu);font-weight:800;padding:4px 8px 2px;grid-column:1/-1}
+.lk{width:20px!important;height:20px!important;padding:0!important;border-radius:6px!important;display:inline-flex;align-items:center;justify-content:center;flex:none;vertical-align:middle}
+.lk svg{width:11px!important;height:11px!important}
+.ptitle .ic{width:20px;height:20px;padding:0;border-radius:6px;display:inline-flex;align-items:center;justify-content:center}
+.ptitle .ic svg{width:10px;height:10px}
+.kl{display:flex;align-items:center;gap:6px}
+.kl .lk{width:16px!important;height:16px!important;margin:-2px 0;border-radius:5px!important}
+.kl .lk svg{width:9px!important;height:9px!important}
+.endc{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.endc .row{gap:8px}
+.endc .lbl{width:58px}
+.seg.g4 button{width:46px}
+.seg.g2 button{width:95px}
+.landb{width:112px}
+
 /* MINDROLL: la barra de arrastre (nativa) va debajo, dentro del mismo marco */
 body::after{border-bottom:0}
 .seg button,.card .close,.card .seg{box-shadow:none!important}
+</style>
+<style id="unslop-pass">
+/* ===== UNSLOP PASS (dic 2026) · chrome callado, el color MIND solo en lo principal y en lo encendido ===== */
+:root{--q:#26222c;--qh:#2f2a36;--qt:#efe9f0;--qb:rgba(255,255,255,.1);--ease:cubic-bezier(.22,1,.36,1)}
+html.light{--q:#efedf2;--qh:#e6e3ea;--qt:#121015;--qb:rgba(18,16,21,.1)}
+button:not(.seg button),.bpm,.swing,select.sel,.val,.bval,.ddb,.dd{background:var(--q)!important;color:var(--qt)!important;box-shadow:inset 0 0 0 1px var(--qb)!important}
+button:not(.seg button):hover,select.sel:hover{background:var(--qh)!important;box-shadow:inset 0 0 0 1px var(--qb)!important}
+.seg{background:var(--q)!important;box-shadow:inset 0 0 0 1px var(--qb)!important}
+.seg button{background:transparent!important;color:var(--mu)!important}
+.tg.h,.tg.lk,.tg.m,.tg.s,button.ic,button.x,.dragb,button.tg{box-shadow:inset 0 0 0 1px var(--qb)!important}
+#play,#load{background:var(--m-gr),linear-gradient(135deg,var(--m-a),var(--m-b))!important;color:var(--m-t)!important;box-shadow:inset 0 0 0 2px #000,3px 3px 0 var(--m-sh)!important}
+#play:hover,#load:hover{background:var(--m-gr),linear-gradient(135deg,#fff,var(--m-a))!important;box-shadow:inset 0 0 0 2px #000,3px 3px 0 var(--m-sh)!important}
+button.on,.seg button.on,button.tg.on,.hbox.on,.chip.cur,button.active,button.sel{background:var(--m-b)!important;color:var(--m-t)!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)!important}
+button,select.sel,.dial,.c{transition:background-color .15s var(--ease),color .15s var(--ease),box-shadow .15s var(--ease),transform .12s var(--ease)!important}
+button:hover,select.sel:hover,.dial:hover,.c:hover{transform:none!important}
+button:active:not(:disabled){transform:scale(.97)!important}
+.dial.glow{box-shadow:none!important}
+.fld,.ptitle,.kl,.ititle{font-weight:600;letter-spacing:.08em}
+button{font-weight:700;letter-spacing:.04em}
+button:disabled{opacity:.35}
+small.none,.none{font-style:normal}
+/* MINDROLL: el marco de la web se dibuja con la misma escala y recorte que el nativo (ventana 1038 x 668, foto 3:2) */
+html{background-size:100vw auto!important;background-position:0 -1.156vw!important}
+/* ===== fin UNSLOP PASS ===== */
 </style>
 </head>
 <body>
@@ -145,6 +194,9 @@ body::after{border-bottom:0}
  <div class="hl">
   <div class="val" id="bpmv" data-tip="Tempo of the build. It follows Ableton; in the standalone app drag it up and down"><small>BPM</small><span id="bpmt">124</span></div>
   <span class="hint" id="bpmh">from Ableton</span>
+  <div class="vsep"></div>
+  <div class="val pre" id="pre" data-tip="Presets: a speed line, gate, pitch, filter and end. They change the sound only if you are using one of the MINDROLL sounds"><span id="pret">CLASSIC ROLL</span></div>
+  <button id="rand" data-tip="RANDOMIZE everything that is not locked. Lock what you like with the small locks">RANDOM</button>
  </div>
  <div class="hr">
   <button class="ico" id="undo" data-tip="Undo (Cmd+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
@@ -155,18 +207,18 @@ body::after{border-bottom:0}
 
 <div class="main">
  <div class="panel srcp">
-  <div class="ptitle">Sound<div class="sp"></div><span class="chip" id="sname" style="display:none"></span></div>
+  <div class="ptitle">Sound<div class="sp"></div><span class="chip" id="sname" style="display:none"></span><button class="ic" id="clear" data-tip="Remove the sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="lk" data-lock="sound"></button></div>
   <div class="wave" id="wave" data-tip="Your sound. Drag the two handles to choose the part that plays (closer = shorter), drag in the middle to move it, double-click to use it all. Drop a file here"><canvas id="wcv"></canvas>
-   <div class="empty" id="empty"><b>DROP A SOUND HERE</b><span class="hint">or capture it from the track</span></div></div>
+   <div class="empty" id="empty"><b>DROP A SOUND HERE</b><span class="hint">or pick one in SOUNDS, or capture it from the track</span></div></div>
   <div class="btns3">
    <button id="load" data-tip="Load a sound: a one-shot, a vocal, anything">LOAD</button>
+   <button id="sounds" data-tip="MINDROLL sounds: snare, clap, kick, stab, vox, blip, laser and noise">SOUNDS</button>
    <button class="cap" id="cap" data-tip="CAPTURE: grabs a sound from the track the plugin is on. Press it, play the song and it records the next beat">CAPTURE</button>
-   <button id="clear" data-tip="Remove the sound">CLEAR</button>
   </div>
   <div class="hint" id="shint">Drag the handles to choose the part that plays.</div>
  </div>
  <div class="panel bldp">
-  <div class="ptitle">Build<div class="sp"></div><span class="chip" id="binfo">2 BARS</span></div>
+  <div class="ptitle">Build<div class="sp"></div><span class="chip" id="binfo">2 BARS</span><button class="lk" data-lock="line" data-tip="Lock the speed line: RANDOM leaves it alone"></button></div>
   <div class="row">
    <span class="lbl">LENGTH</span><div class="seg" id="bars"></div><div class="val lenv" id="lenv" data-tip="Any length from 1 to 32 bars: drag up and down or use the wheel. Double-click = 2"><span id="lent">2</span><small>BARS</small></div>
    <div class="vsep"></div>
@@ -176,7 +228,8 @@ body::after{border-bottom:0}
   <div class="row end">
    <button class="tr" id="play" data-tip="PLAY / PAUSE the build on this track"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg><span>PLAY</span></button>
    <button class="tr" id="stop" data-tip="STOP: back to the start"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span>STOP</span></button>
-   <span class="hint" id="phint">Then drag it to Ableton from the bar below.</span>
+   <button class="tg landb" id="land" data-tip="LAND ON DROP: the roll drifts off the beat in the middle, but the next hit always lands exactly on the drop (the end of the clip)">LAND</button>
+   <span class="hint" id="phint">The end of the clip is the drop.</span>
   </div>
  </div>
 </div>
@@ -186,6 +239,8 @@ body::after{border-bottom:0}
 </div>
 </div></div>
 
+<div class="menu" id="premenu" style="grid-template-columns:repeat(2,170px)"></div>
+<div class="menu" id="sndmenu" style="grid-template-columns:repeat(2,120px)"></div>
 <div id="modal" class="modal"><div class="card">
  <h2>Settings<button class="close" id="mclose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" width="14" height="14"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h2>
  <h3>APPEARANCE</h3>
@@ -194,7 +249,9 @@ body::after{border-bottom:0}
  <div class="info"><b>1. Put it on a track</b><br><span>Usually the vocal. The track goes through untouched.</span><br>
   <b>2. Get the sound</b><br><span>Drop a one-shot or a vocal slice, or press CAPTURE and play the song: it records the next beat of the track. Drag the two handles on the waveform to choose the part that plays.</span><br>
   <b>3. Draw the speed</b><br><span>The line sets how fast the slice repeats, from 1/2 up to 1/64. It is not locked to the grid: the roll drifts off the beat as it speeds up. Drag the points, click the line to add one, double-click to remove it. LINEAR, EXPO and LATE are starting shapes.</span><br>
-  <b>4. Shape the sound</b><br><span>LENGTH from 1 to 32 bars. GATE START and END set how much of the slice plays on each hit. PITCH and FILTER rise to the drop. REVERSE turns the last hit around.</span><br>
+  <b>4. Shape the sound</b><br><span>LENGTH from 1 to 32 bars. GATE START and END set how much of the slice plays on each hit. PITCH and FILTER rise to the drop. REVERSE turns the last hit around. END GAP leaves a silence before the drop; TAIL CUT stops dead, RING lets the last hit sound out.</span><br>
+  <b>Land on the drop</b><br><span>With LAND on, the roll still drifts in the middle but is stretched so the next hit falls exactly on the drop. The end of the clip is the drop.</span><br>
+  <b>Presets and RANDOM</b><br><span>Presets set the line, gate, pitch, filter and end (and the sound, if you use a MINDROLL sound). RANDOM changes everything that is not locked.</span><br>
   <b>5. Listen and drag</b><br><span>PLAY / PAUSE (or the space bar) and STOP. Drag the bar at the bottom into Ableton and put the clip right before the drop.</span></div>
  <h3>INFO</h3>
  <div class="info">MINDROLL<br><span>Series</span> Mind Series<br><span>Version</span> <b id="ver"></b><br><span>Created by</span> Dj Nan&#233;</div>
@@ -204,7 +261,7 @@ body::after{border-bottom:0}
 
 <script>
 "use strict";
-const VERSION='0.3.0';
+const VERSION='0.4.0';
 const BARS=[1,2,4,8];
 // Formas de partida de la línea (mismas que en el plugin): [x 0..1, y 0..1]. y: 0 = 1/2 ... 1 = 1/64
 const SHAPES=[['LINEAR',[[0,.2],[1,.8]],'Steady acceleration from 1/4 to 1/32'],
@@ -221,7 +278,24 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let toastT=null;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
 
 // ================= estado (el plugin manda; aquí hay una copia) =================
-const P={len:2,sstart:0,send:1,gate0:.35,gate1:1,pitch:0,filter:.5,reverse:0,sbpm:124};
+const P={len:2,sstart:0,send:1,gate0:.35,gate1:1,pitch:0,filter:.5,reverse:0,land:1,gap:0,tail:0,stock:1,sbpm:124};
+const STOCK=['CUSTOM','SNARE','CLAP','KICK','STAB','VOX','BLIP','LASER','NOISE'];
+const GAPS=['OFF','1/8','1/4','1/2'],GAPB=[0,.5,1,2];
+// Presets propios de MINDROLL: línea, gate, pitch, filtro, final y el sonido de serie que mejor le va
+const PRESETS=[
+ ['CLASSIC ROLL',[[0,.2],[.55,.36],[1,.85]],.35,1,0,.5,0,0,0,1],
+ ['SLOW BURN',[[0,.12],[.6,.3],[1,.8]],.25,.9,5,.7,0,0,0,2],
+ ['LATE RUSH',[[0,.2],[.7,.24],[.9,.55],[1,.85]],.3,1,0,.3,0,1,0,1],
+ ['DRIFTER',[[0,.25],[.35,.3],[.7,.55],[1,.95]],.5,.6,7,.4,0,0,0,6],
+ ['STAB CLIMB',[[0,.2],[1,.8]],.2,.7,12,.6,0,2,1,4],
+ ['VOX STUTTER',[[0,.3],[.5,.45],[1,.9]],.6,1,3,.2,1,0,0,5],
+ ['CLAP STORM',[[0,.2],[.4,.4],[.8,.7],[1,.9]],.4,1,0,.45,0,2,0,2],
+ ['KICK PRESS',[[0,.2],[.75,.4],[1,.6]],.6,.9,5,.3,0,1,0,3],
+ ['LASER SHOWER',[[0,.35],[1,1]],.3,.5,0,0,0,2,1,7],
+ ['TEASE',[[0,.2],[.55,.36],[1,.85]],.35,1,2,.5,0,3,0,1],
+ ['BACKSPIN',[[0,.2],[.7,.24],[.9,.55],[1,.85]],.4,1,4,.35,1,2,1,8],
+ ['BLIND RISE',[[0,.15],[1,.9]],.3,1,12,.9,0,0,0,8]];
+const LOCKS={sound:0,line:0,gate0:0,gate1:0,pitch:0,filter:0,end:0};
 let LINE=SHAPES[1][1].map(p=>p.slice());
 let SRC={loaded:false}, PLAN={total:8,hits:[]}, settings={theme:'dark',standalone:false};
 let cap=0, play=0, pos=0, bpm=124, dragging=null, lineDrag=false, Z=1;
@@ -263,11 +337,11 @@ const pct=v=>Math.round(v*100)+'%';
 const KN=[
  {id:'gate0',l:'GATE START',min:.05,max:1,def:.35,snap:r2,wheel:.05,fmt:pct,acc:'var(--h0)',tip:'How much of the slice plays on each hit at the start. Short = choppy'},
  {id:'gate1',l:'GATE END',min:.05,max:1,def:1,snap:r2,wheel:.05,fmt:pct,acc:'var(--h1)',tip:'How much plays on each hit right before the drop. The slice grows from START to END'},
- {id:'pitch',l:'PITCH',min:0,max:12,def:0,snap:Math.round,wheel:1,fmt:v=>(v>0?'+':'')+v+' st',acc:'var(--h2)',tip:'How far the vocal climbs by the drop, in semitones. It rises mostly at the end'},
+ {id:'pitch',l:'PITCH',min:0,max:12,def:0,snap:Math.round,wheel:1,fmt:v=>(v>0?'+':'')+v+' st',acc:'var(--h2)',tip:'How far the sound climbs by the drop, in semitones. It rises mostly at the end'},
  {id:'filter',l:'FILTER',min:0,max:1,def:.5,snap:r2,wheel:.05,fmt:pct,acc:'var(--h3)',tip:'Low pass that opens up to the drop. 0 % = no filter, 100 % = starts very dark'}];
 const kns=[];
 KN.forEach(k=>{
- const w=el('div','kn'),dial=el('div','dial','<div class="ind"></div>'),kv=el('div','kv'),kl=el('div','kl',k.l);
+ const w=el('div','kn'),dial=el('div','dial','<div class="ind"></div>'),kv=el('div','kv'),kl=el('div','kl',k.l);kl.append(lockBtn(k.id));
  dial.id='k_'+k.id;dial.style.setProperty('--acc',k.acc);dial.dataset.tip=k.tip+'. Double-click to reset';w.append(dial,kv,kl);$('#knobs').appendChild(w);
  dragVal(dial,k.id,{min:k.min,max:k.max,px:160,def:k.def,snap:k.snap,wheel:k.wheel});
  kns.push({k,dial,kv});
@@ -275,6 +349,55 @@ KN.forEach(k=>{
 const rw=el('div','kn');const rb=el('button','tg revb','REVERSE');rb.id='rev';rb.dataset.tip='REVERSE: the last hit plays backwards and swells into the drop';
 rw.append(rb,el('div','kl','LAST HIT'));rw.lastChild.style.marginTop='9px';$('#knobs').appendChild(rw);
 rb.onclick=()=>{pushUndo();setG('reverse',P.reverse?0:1);paint()};
+
+// ================= columna END: END GAP y TAIL =================
+const endc=el('div','endc');
+endc.innerHTML='<div class="row"><span class="lbl">END GAP</span><div class="seg g4" id="gapseg"></div></div><div class="row"><span class="lbl">TAIL</span><div class="seg g2" id="tailseg"></div></div>';
+const endw=el('div','kn');endw.style.width='auto';endw.append(endc);
+const endl=el('div','kl','END');endl.style.marginTop='9px';endl.append(lockBtn('end'));endw.append(endl);$('#knobs').appendChild(endw);
+$('#land').onclick=()=>{pushUndo();setG('land',P.land?0:1);paint()};
+
+// ================= candados (RANDOM no toca lo que está cerrado) =================
+function lockBtn(k){const b=el('button','lk');b.dataset.lock=k;return b}
+const LOCKSVG=on=>on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>';
+function paintLocks(){document.querySelectorAll('[data-lock]').forEach(b=>{const k=b.dataset.lock;b.classList.toggle('on',!!LOCKS[k]);b.innerHTML=LOCKSVG(LOCKS[k]);if(!b.dataset.tip)b.dataset.tip='Lock: RANDOM leaves this alone'})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lock]');if(!b)return;e.stopPropagation();const k=b.dataset.lock;LOCKS[k]=LOCKS[k]?0:1;paintLocks();
+ emit('moLocks',{locks:Object.keys(LOCKS).filter(x=>LOCKS[x]).join(',')})},true);
+
+// ================= menús (presets y sonidos) =================
+function closeMenus(){document.querySelectorAll('.menu.show').forEach(m=>m.classList.remove('show'))}
+function openMenu(id,anchor){const m=$(id),was=m.classList.contains('show');closeMenus();if(was)return;m.classList.add('show');
+ const r=anchor.getBoundingClientRect(),mw=m.offsetWidth,mh=m.offsetHeight;
+ m.style.left=clamp(r.left,6,innerWidth-mw-6)+'px';m.style.top=(r.bottom+6+mh>innerHeight-6?Math.max(6,r.top-6-mh):r.bottom+6)+'px'}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.menu')&&!e.target.closest('#pre')&&!e.target.closest('#sounds'))closeMenus()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus()});
+function presetMatch(){const L=JSON.stringify(LINE.map(p=>[+(+p[0]).toFixed(3),+(+p[1]).toFixed(3)]));
+ return PRESETS.findIndex(q=>JSON.stringify(q[1])===L&&Math.abs(q[2]-P.gate0)<.006&&Math.abs(q[3]-P.gate1)<.006&&q[4]===P.pitch&&Math.abs(q[5]-P.filter)<.006&&q[6]===P.reverse&&q[7]===P.gap&&q[8]===P.tail)}
+function applyPreset(i){const q=PRESETS[i];pushUndo();LINE=q[1].map(p=>p.slice());sendLine();
+ setG('gate0',q[2]);setG('gate1',q[3]);setG('pitch',q[4]);setG('filter',q[5]);setG('reverse',q[6]);setG('gap',q[7]);setG('tail',q[8]);
+ if(P.stock>0&&P.stock!==q[9])pickSound(q[9],true);closeMenus();paint()}
+function pickSound(i,noUndo){if(!noUndo)pushUndo();setG('stock',i);setG('sstart',0);setG('send',1);closeMenus();if(!PLUGIN)demoSource(STOCK[i]);paint()}
+(function(){const m=$('#premenu');m.innerHTML='<div class="mh">PRESETS</div>';PRESETS.forEach((q,i)=>{const b=el('button','',q[0]);b.dataset.i=i;b.onclick=()=>applyPreset(i);m.appendChild(b)});
+ const s=$('#sndmenu');s.innerHTML='<div class="mh">MINDROLL SOUNDS</div>';STOCK.forEach((n,i)=>{if(!i)return;const b=el('button','',n);b.dataset.i=i;b.onclick=()=>pickSound(i);s.appendChild(b)})})();
+$('#pre').onclick=()=>{paintMenus();openMenu('#premenu',$('#pre'))};
+$('#sounds').onclick=()=>{paintMenus();openMenu('#sndmenu',$('#sounds'))};
+function paintMenus(){const pm=presetMatch();$('#premenu').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.i===pm));
+ $('#sndmenu').querySelectorAll('button').forEach(b=>b.classList.toggle('on',SRC.loaded&&+b.dataset.i===P.stock))}
+
+// ================= RANDOM =================
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],r05=v=>Math.round(v*20)/20;
+function randomLine(){const n=pick([2,3,3,4]),y0=rnd(.1,.35),y1=rnd(.65,.97),xs=[0];for(let i=1;i<n-1;i++)xs.push(rnd(.2,.9));xs.push(1);xs.sort((a,b)=>a-b);
+ let prev=y0;return xs.map((x,i)=>{if(i===0)return [0,+y0.toFixed(3)];if(i===n-1)return [1,+y1.toFixed(3)];const base=y0+(y1-y0)*Math.pow(x,rnd(1,2.6));prev=clamp(Math.max(prev,base+rnd(-.05,.05)),y0,y1);return [+x.toFixed(3),+prev.toFixed(3)]})}
+function randomize(){pushUndo();
+ if(!LOCKS.line){LINE=randomLine();sendLine()}
+ if(!LOCKS.gate0)setG('gate0',r05(rnd(.15,.6)));
+ if(!LOCKS.gate1)setG('gate1',r05(rnd(Math.max(P.gate0,.5),1)));
+ if(!LOCKS.pitch)setG('pitch',pick([0,0,0,2,3,5,7,12]));
+ if(!LOCKS.filter)setG('filter',r05(rnd(0,.8)));
+ if(!LOCKS.end){setG('reverse',Math.random()<.3?1:0);setG('gap',pick([0,0,1,2,3]));setG('tail',Math.random()<.35?1:0)}
+ if(!LOCKS.sound&&P.stock>0){let i=P.stock;while(i===P.stock)i=1+Math.floor(Math.random()*8);pickSound(i,true)}
+ paint()}
+$('#rand').onclick=randomize;
 
 // ================= segmentos =================
 function seg(sel,items,get,setf){const c=$(sel);c.innerHTML='';items.forEach(([v,l,tip])=>{const b=el('button',get()===v?'on':'',l);if(tip)b.dataset.tip=tip;b.onclick=()=>setf(v);c.appendChild(b)})}
@@ -285,7 +408,7 @@ $('#load').onclick=()=>{emit('moBrowse');if(!PLUGIN)demoSource()};
 $('#cap').onclick=()=>{emit('moCapture');if(!PLUGIN){cap=cap?0:1;paintCap()}};
 $('#play').onclick=()=>{emit('moPlay');if(!PLUGIN){play=play===1?2:1;paintPlay()}};
 $('#stop').onclick=()=>{emit('moStop');if(!PLUGIN){play=0;pos=0;paintPlay();paintLane()}};
-$('#clear').onclick=()=>{emit('moClear');if(!PLUGIN){SRC={loaded:false};paintSource();paint()}};
+$('#clear').onclick=()=>{emit('moClear');if(!PLUGIN){SRC={loaded:false};P.stock=0;paintSource();paint()}};
 const wv=$('#wave');
 ['dragenter','dragover'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();wv.classList.add('over')}));
 ['dragleave','drop'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();if(t==='drop'||e.target===document.documentElement)wv.classList.remove('over')}));
@@ -336,9 +459,9 @@ function paintSource(){
 })();
 
 // geometría de la línea: área de la curva arriba, golpes en la franja de abajo
-function geo(w,h){const T=PLAN.total||4*P.len,rv=(PLAN.hits||[]).find(x=>x[4]),end=rv?rv[0]:T;
+function geo(w,h){const T=PLAN.total||4*P.len,rv=(PLAN.hits||[]).find(x=>x[4]),gp=PLAN.gapAt!=null?PLAN.gapAt:T,end=PLAN.end!=null?PLAN.end:rv?rv[0]:gp;
  const L=34,R=10,top=12,cb=h-46,hs=h-36,he=h-8,W=w-L-R;
- return {T,end,L,R,top,cb,hs,he,W,X:b=>L+W*b/T,LX:x=>L+W*x*end/T,LY:y=>top+(cb-top)*(1-y)}}
+ return {T,end,gp,L,R,top,cb,hs,he,W,X:b=>L+W*b/T,LX:x=>L+W*x*end/T,LY:y=>top+(cb-top)*(1-y)}}
 const hitCol=r=>r<=1.05?css('--h0'):r<=2.1?css('--h1'):r<=4.2?css('--h2'):css('--h3');
 
 function paintLane(){
@@ -349,7 +472,10 @@ function paintLane(){
  // compases
  for(let b=0;b<=g.T;b+=4){c.fillStyle=css('--grid2');c.fillRect(snapPx(g.X(b),px),g.top,px,g.he-g.top)}
  // zona del reverse
- if(g.end<g.T){c.fillStyle=css('--grid');c.fillRect(g.X(g.end),g.top,g.X(g.T)-g.X(g.end),g.cb-g.top);c.fillStyle=css('--mu');c.textAlign='center';c.fillText('REV',(g.X(g.end)+g.X(g.T))/2,g.top+10)}
+ if(g.end<g.gp-1e-6){c.fillStyle=css('--grid');c.fillRect(g.X(g.end),g.top,g.X(g.gp)-g.X(g.end),g.cb-g.top);c.fillStyle=css('--mu');c.textAlign='center';c.fillText('REV',(g.X(g.end)+g.X(g.gp))/2,g.top+10)}
+ if(g.gp<g.T-1e-6){c.fillStyle=css('--grid');c.fillRect(g.X(g.gp),g.top,g.X(g.T)-g.X(g.gp),g.he-g.top);c.fillStyle=css('--mu');c.textAlign='center';c.fillText('GAP',(g.X(g.gp)+g.X(g.T))/2,g.top+10)}
+ // el drop: final del clip
+ c.fillStyle=css('--wave');c.fillRect(snapPx(g.X(g.T),px)-2,g.top,2,g.he-g.top);
  // golpes
  hits.forEach(([b,len,gt,se,rev,rate])=>{const x=g.X(b),full=g.X(b+len)-x,ww=Math.max(px*2,full*gt-Math.min(1.5,full*.2)),hh=(g.he-g.hs)*(.55+.45*se/12),y=g.he-hh;
   if(rev){const gr=c.createLinearGradient(x,0,x+ww,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,css('--h3'));c.fillStyle=gr}else c.fillStyle=hitCol(rate);
@@ -398,6 +524,10 @@ function paint(){
  paintShape();
  kns.forEach(({k,dial,kv})=>{const p=(P[k.id]-k.min)/(k.max-k.min);dial.style.setProperty('--p',p);dial.style.setProperty('--a',(-135+270*p)+'deg');kv.textContent=k.fmt(P[k.id])});
  $('#rev').classList.toggle('on',!!P.reverse);
+ $('#land').classList.toggle('on',!!P.land);
+ seg('#gapseg',GAPS.map((l,i)=>[i,l,['No silence before the drop','Silence of 1/8 before the drop','Silence of one beat before the drop','Silence of two beats before the drop'][i]]),()=>P.gap,v=>{pushUndo();setG('gap',v);paint()});
+ seg('#tailseg',[[0,'CUT','CUT: the roll stops dead'],[1,'RING','RING: the last hit sounds out to its end']],()=>P.tail,v=>{pushUndo();setG('tail',v);paint()});
+ const pm=presetMatch();$('#pret').textContent=pm>=0?PRESETS[pm][0]:'PRESET';
  const b=P.len,nh=(PLAN.hits||[]).length;
  $('#binfo').textContent=b+(b>1?' BARS':' BAR')+(nh&&SRC.loaded?' · '+nh+' HITS':'');
  const bp=settings.standalone?P.sbpm:bpm;$('#bpmt').textContent=Math.round(bp);
@@ -426,10 +556,10 @@ addEventListener('resize',fit);
 if(window.matchMedia)matchMedia('(resolution: 2dppx)').addEventListener&&matchMedia('(resolution: 2dppx)').addEventListener('change',fit);
 
 // ================= puente con el plugin =================
-on('moSettings',v=>{if(!v)return;Object.assign(settings,v);paintSettings();paint()});
+on('moSettings',v=>{if(!v)return;Object.assign(settings,v);if(typeof v.locks==='string'){for(const k in LOCKS)LOCKS[k]=0;v.locks.split(',').forEach(k=>{if(k in LOCKS)LOCKS[k]=1});paintLocks()}paintSettings();paint()});
 on('moState',v=>{if(!v)return;
  if(v.p){for(const k in v.p){if(k===dragging||(dragging==='sstart'&&k==='send'))continue;const x=v.p[k];P[k]=typeof x==='boolean'?+x:x}
-  ['len','pitch'].forEach(k=>P[k]=Math.round(P[k]));P.reverse=P.reverse>.5?1:0;paint()}
+  ['len','pitch','gap','tail','stock'].forEach(k=>P[k]=Math.round(P[k]));['reverse','land'].forEach(k=>P[k]=P[k]>.5?1:0);paint()}
  let ch=false;
  if('cap' in v&&v.cap!==cap){cap=v.cap;ch=true}
  if('prev' in v&&v.prev!==play){play=v.prev;ch=true}
@@ -442,17 +572,18 @@ on('moToast',v=>{if(v&&v.msg)toast(v.msg)});
 
 // ================= modo navegador (sin plugin): mismo cálculo que el plugin para ver la interfaz =================
 function lineY(x){if(x<=LINE[0][0])return LINE[0][1];for(let i=1;i<LINE.length;i++)if(x<=LINE[i][0]){const [x0,y0]=LINE[i-1],[x1,y1]=LINE[i];return y0+(y1-y0)*(x1>x0?(x-x0)/(x1-x0):1)}return LINE[LINE.length-1][1]}
-function demoPlan(){if(PLUGIN)return;const T=4*P.len,rl=P.reverse?(T>=16?1:.5):0,E=T-rl,hpb=y=>.5*Math.pow(32,y);
- const st=[0];let ph=0;const dt=1/256;for(let t=0;t<E-1e-9;t+=dt){const r=hpb(lineY((t+dt/2)/E)),n=ph+r*dt;if(n>=1){const at=t+dt*(1-ph)/(r*dt);if(at<E-1e-6)st.push(at);ph=n-1}else ph=n}
- const hs=st.map((b,i)=>{const p=b/T;return [b,(i+1<st.length?st[i+1]:E)-b,P.gate0+(P.gate1-P.gate0)*p,P.pitch*p*p,0,hpb(lineY(b/E))]});
- if(rl)hs.push([E,rl,1,P.pitch,1,8]);PLAN={total:T,hits:hs,use:Math.min(1,.6/Math.max(.05,P.send-P.sstart))};paintSource();paint()}
+function demoPlan(){if(PLUGIN)return;const T=4*P.len,rl=P.reverse?(T>=16?1:.5):0,gp=Math.min(T*.25,GAPB[P.gap]||0),E=T-gp-rl,hpb=y=>.5*Math.pow(32,y),dt=1/256;
+ let sc=1;if(P.land){let phi=0;for(let t=0;t<E-1e-9;t+=dt){const s=Math.min(dt,E-t);phi+=hpb(lineY((t+s/2)/E))*s}if(phi>.5)sc=Math.ceil(phi-1e-6)/phi}
+ const st=[0];let ph=0;for(let t=0;t<E-1e-9;t+=dt){const s=Math.min(dt,E-t),r=sc*hpb(lineY((t+s/2)/E)),n=ph+r*s;if(n>=1){const at=t+s*(1-ph)/(r*s);if(at<E-1e-4)st.push(at);ph=n-1}else ph=n}
+ const hs=st.map((b,i)=>{const p=b/T;return [b,(i+1<st.length?st[i+1]:E)-b,P.gate0+(P.gate1-P.gate0)*p,P.pitch*p*p,0,sc*hpb(lineY(b/E))]});
+ if(rl)hs.push([E,rl,1,P.pitch,1,8]);PLAN={total:T,end:E,gapAt:T-gp,hits:hs,use:Math.min(1,.6/Math.max(.05,P.send-P.sstart))};paintSource();paint()}
 function demoSource(n){SRC={loaded:true,name:(n||'vocal_chop').replace(/\.[^.]+$/,''),dur:.8,wave:Array.from({length:240},(_,i)=>{const t=i/240;return Math.min(1,t*40)*Math.exp(-t*2.2)*(.55+.45*Math.abs(Math.sin(i*.9)))})};paintSource();paint()}
 
-paintSettings();paint();
+paintLocks();paintSettings();paint();
 requestAnimationFrame(fit);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{paintLane();paintSource()});   // la línea se redibuja con Nunito en cuanto carga la fuente
 if(PLUGIN)emit('moReady');
-else{demoPlan();if(location.hash==='#demo'){demoSource();P.pitch=7;P.reverse=1;demoPlan()}}
+else{demoPlan();if(location.hash==='#demo'){demoSource('SNARE');P.pitch=7;P.reverse=1;demoPlan()}}
 
 // ===== MIND SKIN: brillo del knob al tocarlo (dura 3 s tras soltarlo) =====
 (function(){const T=new WeakMap();let cur=null;

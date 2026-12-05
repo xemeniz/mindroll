@@ -3,7 +3,7 @@
 
 namespace
 {
-    // Colores de MINDROLL en la skin v2: amarillo mantequilla con sombra mostaza.
+    // Colores de MINDROLL en la skin v3 (los de la v2 se mantienen): amarillo mantequilla con sombra mostaza.
     const mind::SkinColours kSkin { juce::Colour (0xfffdf3c4), juce::Colour (0xfff1d98a), juce::Colour (0xff3a2c06), juce::Colour (0xffa8862f) };
 
     std::optional<juce::WebBrowserComponent::Resource> getResource (const juce::String& url)
@@ -58,6 +58,7 @@ MOEditor::MOEditor (MOProcessor& p)
                     if (pt.isArray() && pt.size() >= 2) l.push_back ({ (float) (double) pt[0], (float) (double) pt[1] });
             proc.setLine (l);
         })
+        .withEventListener ("moLocks", [this] (const juce::var& v) { proc.locks = v.getProperty ("locks", "").toString(); })
         .withEventListener ("moSettings", [this] (const juce::var& v)
         {
             if (v.hasProperty ("theme")) proc.lightTheme = v.getProperty ("theme", "dark").toString() == "light";
@@ -142,6 +143,7 @@ void MOEditor::sendSettings()
     auto* o = new juce::DynamicObject();
     o->setProperty ("theme", proc.lightTheme ? "light" : "dark");
     o->setProperty ("standalone", proc.isStandalone());
+    o->setProperty ("locks", proc.locks);
     emit ("moSettings", juce::var (o));
 }
 

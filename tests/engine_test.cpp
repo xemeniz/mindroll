@@ -177,6 +177,91 @@ int main()
         CHECK (mroll::render (src, s, 128.0, SR).getNumSamples() < mroll::render (src, s, 120.0, SR).getNumSamples(), "el BPM no cambia la duración");
     }
 
+    // ---------- 0.4: LAND ON DROP ----------
+    // Con LAND, el último golpe del roll es un golpe entero (no un trozo cortado): el siguiente caería justo en el drop.
+    {
+        int fragNoLand = 0, badLand = 0, cases = 0;
+        for (int shape = 0; shape < 3; ++shape)
+            for (int bars : { 1, 2, 3, 4, 5, 8, 16 })
+                for (int gap = 0; gap < 4; ++gap)
+                {
+                    mroll::Settings s; s.bars = bars; s.line = mroll::shapeLine (shape); s.gap = mroll::gapBeats (gap);
+                    s.land = false;
+                    const auto a = mroll::planHits (s);
+                    s.land = true;
+                    const auto b = mroll::planHits (s);
+                    ++cases;
+                    // fase recorrida en el último golpe (integrando la velocidad real): 1 = golpe entero
+                    auto ratio = [&s] (const std::vector<mroll::Hit>& h)
+                    {
+                        const auto& l = h.back();
+                        const auto line = mroll::sanitise (s.line);
+                        const double end = mroll::rollEnd (s);
+                        const double sc = l.rate / mroll::hitsPerBeat (mroll::lineY (line, l.beat / end));
+                        double ph = 0; const int K = 2000;
+                        for (int k = 0; k < K; ++k) ph += sc * mroll::hitsPerBeat (mroll::lineY (line, (l.beat + l.len * (k + 0.5) / K) / end)) * l.len / K;
+                        return ph;
+                    };
+                    if (ratio (a) < 0.9) ++fragNoLand;
+                    if (std::abs (ratio (b) - 1.0) > 0.03) { ++badLand; std::printf ("    LAND %d comp. gap %d forma %d: último golpe %.3f\n", bars, gap, shape, ratio (b)); }
+                    CHECK (std::abs (b.back().beat + b.back().len - mroll::rollEnd (s)) < 1e-9, "LAND: el roll no acaba en su sitio");
+                    CHECK (b.front().len <= 1.0 + 1e-9, "LAND no debería frenar el principio (%.3f)", b.front().len);
+                }
+        CHECK (badLand == 0, "LAND: %d de %d builds no acaban con un golpe entero", badLand, cases);
+        CHECK (fragNoLand > 0, "sin LAND debería haber algún build que acaba con un golpe cortado (prueba sin sentido)");
+        std::printf ("  LAND: %d builds, sin LAND %d acaban cortados, con LAND 0\n", cases, fragNoLand);
+    }
+
+    // ---------- 0.4: END GAP y TAIL ----------
+    {
+        mroll::Settings s; s.bars = 2; s.filter = 0; s.gap = 1.0;
+        CHECK (std::abs (mroll::rollEnd (s) - 7.0) < 1e-9, "END GAP 1/4: el roll debería acabar en el tiempo 7");
+        s.reverse = true;
+        const auto h = mroll::planHits (s);
+        CHECK (h.back().rev && std::abs (h.back().beat + h.back().len - 7.0) < 1e-9, "con REVERSE y END GAP el reverse acaba donde empieza el hueco");
+        // fuente larga (1,5 s) para que RING se note
+        juce::AudioBuffer<float> longS (1, (int) (SR * 1.5));
+        for (int i = 0; i < longS.getNumSamples(); ++i) longS.setSample (0, i, 0.4f * (float) std::sin (juce::MathConstants<double>::twoPi * 330.0 * i / SR) * (float) std::exp (-i / SR * 1.5));
+        const auto ls = mroll::prepareSource (longS, SR);
+        for (int rev = 0; rev < 2; ++rev)
+        {
+            mroll::Settings c; c.bars = 2; c.filter = 0; c.gap = 1.0; c.reverse = rev; c.ring = false;
+            mroll::Settings r = c; r.ring = true;
+            const auto oc = mroll::render (ls, c, bpm, SR), orr = mroll::render (ls, r, bpm, SR);
+            const int N = oc.getNumSamples(), beat = (int) std::round (SR * 60.0 / bpm), g0 = N - beat + (int) (SR * 0.004);
+            const float cutR = oc.getRMSLevel (0, g0, N - g0), ringR = orr.getRMSLevel (0, g0, N - g0);
+            CHECK (cutR < 1.0e-6f, "TAIL CUT (rev=%d): el hueco no está en silencio (%.6f)", rev, cutR);
+            CHECK (ringR > 0.02f, "TAIL RING (rev=%d): el último golpe no suena en el hueco (%.4f)", rev, ringR);
+            const float pk = juce::jmax (orr.getMagnitude (0, 0, N), orr.getMagnitude (1, 0, N));
+            CHECK (pk <= ls.peak + 1e-4f, "TAIL RING más fuerte que el sonido (%.3f > %.3f)", pk, ls.peak);
+        }
+        // el hueco nunca se come más de un cuarto del build
+        mroll::Settings t; t.bars = 1; t.gap = 2.0;
+        CHECK (mroll::rollEnd (t) >= 3.0 - 1e-9, "END GAP 1/2 en 1 compás se come demasiado");
+    }
+
+    // ---------- 0.4: sonidos de serie ----------
+    for (int i = 1; i <= mroll::kStockCount; ++i)
+    {
+        const auto b = mroll::makeStock (i, SR);
+        const int n = b.getNumSamples();
+        bool finite = true;
+        for (int ch = 0; ch < 2; ++ch) for (int k = 0; k < n; ++k) if (! std::isfinite (b.getSample (ch, k))) finite = false;
+        const float pk = juce::jmax (b.getMagnitude (0, 0, n), b.getMagnitude (1, 0, n));
+        CHECK (finite && std::abs (pk - 0.8f) < 1e-3f, "sonido %s: pico %.3f o valores raros", mroll::stockName (i), pk);
+        CHECK (n > SR * 0.1 && n < SR * 1.0, "sonido %s: duración rara", mroll::stockName (i));
+        // empieza fuerte (ataque en los primeros 15 ms) y acaba casi en silencio
+        const float head = b.getMagnitude (0, 0, (int) (SR * 0.015)), tailM = b.getMagnitude (0, n - (int) (SR * 0.01), (int) (SR * 0.01));
+        CHECK (head > 0.3f, "sonido %s: no tiene ataque (%.3f)", mroll::stockName (i), head);
+        CHECK (tailM < 0.25f, "sonido %s: se corta de golpe al final (%.3f)", mroll::stockName (i), tailM);
+        const auto src2 = mroll::prepareSource (b, SR);
+        mroll::Settings s; s.bars = 2; s.gap = 0.5; s.ring = true; s.pitch = 7;
+        const auto out = mroll::render (src2, s, 126.0, SR);
+        const float opk = juce::jmax (out.getMagnitude (0, 0, out.getNumSamples()), out.getMagnitude (1, 0, out.getNumSamples()));
+        CHECK (opk <= src2.peak + 1e-4f && opk > 0.1f, "sonido %s: el build suena raro (%.3f)", mroll::stockName (i), opk);
+    }
+    CHECK (juce::String (mroll::stockName (0)) == "CUSTOM" && juce::String (mroll::stockName (8)) == "NOISE", "nombres de los sonidos");
+
     std::printf ("%d comprobaciones, %d fallos\n", checks, fails);
     return fails == 0 ? 0 : 1;
 }

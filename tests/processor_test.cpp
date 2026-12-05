@@ -161,6 +161,46 @@ int main()
         CHECK (q->hasSource(), "la captura no se guarda con el proyecto");
     }
 
+    // ---------- 0.4: sonidos de serie, END GAP, candados y proyectos ----------
+    {
+        auto a = make();
+        pump (300);
+        CHECK (a->hasSource() && a->hasBuild() && a->stockIndex() == 1, "al abrir MINDROLL nuevo debería sonar ya con SNARE");
+        CHECK (a->sourceInfo().getProperty ("name", "").toString() == "SNARE", "el sonido de serie no se llama SNARE");
+        a->setParam ("stock", 4); pump (300);
+        CHECK (a->stockIndex() == 4 && a->sourceInfo().getProperty ("name", "").toString() == "STAB", "SOUND STAB no carga");
+        a->setParam ("sstart", 0.1f); a->setParam ("gap", 2); a->setParam ("tail", 1); pump (300);
+        CHECK (std::abs ((double) a->planVar().getProperty ("gapAt", 0.0) - 7.0) < 1e-6, "END GAP 1/4 no sale en el plan");
+        a->locks = "line,pitch";
+        juce::MemoryBlock st; a->getStateInformation (st);
+        CHECK (st.getSize() < 20000, "con un sonido de serie no hace falta guardar el audio (%d bytes)", (int) st.getSize());
+        auto b = make(); b->setStateInformation (st.getData(), (int) st.getSize()); pump (300);
+        CHECK (b->stockIndex() == 4 && b->hasBuild(), "al abrir el proyecto no vuelve el sonido de serie");
+        CHECK (std::abs (b->apvts.getRawParameterValue ("sstart")->load() - 0.1f) < 1e-4f, "al abrir el proyecto no vuelve el recorte del sonido de serie");
+        CHECK ((int) b->apvts.getRawParameterValue ("gap")->load() == 2 && (int) b->apvts.getRawParameterValue ("tail")->load() == 1, "no vuelven END GAP y TAIL");
+        CHECK (b->locks == "line,pitch", "no vuelven los candados");
+
+        // cargar un sonido propio pasa SOUND a CUSTOM
+        CHECK (b->loadBytes (wavBytes (vocal (44100.0), 44100.0), "mine.wav").isEmpty(), "no carga el WAV propio");
+        pump (300);
+        CHECK (b->stockIndex() == 0 && (int) b->apvts.getRawParameterValue ("stock")->load() == 0, "con un sonido propio SOUND debería ser CUSTOM");
+        CHECK (b->sourceInfo().getProperty ("name", "").toString() == "mine", "el sonido propio no se queda");
+
+        // CLEAR deja el plugin sin sonido (no vuelve a cargar SNARE)
+        b->clearSource(); pump (300);
+        CHECK (! b->hasSource() && ! b->hasBuild(), "CLEAR no deja el plugin vacío");
+
+        // proyecto de la 0.3 (sin SOUND guardado) con su vocal: abre la vocal, no SNARE
+        juce::MemoryBlock old; p->getStateInformation (old);
+        auto xml = juce::AudioProcessor::getXmlFromBinary (old.getData(), (int) old.getSize());
+        for (auto* c = xml->getFirstChildElement(); c != nullptr; c = c->getNextElement())
+            if (c->getStringAttribute ("id") == "stock") { xml->removeChildElement (c, true); break; }
+        juce::MemoryBlock old2; juce::AudioProcessor::copyXmlToBinary (*xml, old2);
+        auto o = make(); o->setStateInformation (old2.getData(), (int) old2.getSize()); pump (400);
+        CHECK (o->hasSource() && o->stockIndex() == 0 && o->sourceInfo().getProperty ("name", "").toString() == "hey_chop", "un proyecto de la 0.3 no abre su vocal (%s)", o->sourceInfo().getProperty ("name", "").toString().toRawUTF8());
+        CHECK (std::abs (o->apvts.getRawParameterValue ("send")->load() - 0.25f) < 1e-4f, "un proyecto de la 0.3 pierde el recorte");
+    }
+
     std::printf ("%d comprobaciones, %d fallos\n", checks, fails);
     return fails == 0 ? 0 : 1;
 }
