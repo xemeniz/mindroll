@@ -65,12 +65,15 @@ void MOProcessor::loadGlobal()
 {
     auto v = juce::JSON::parse (globalFile().loadFileAsString());
     if (v.isObject()) lightTheme = v.getProperty ("theme", "dark").toString() == "light";
+    if (v.isObject()) { bgAnim = (bool) v.getProperty ("anim", true); bgReact = (bool) v.getProperty ("react", true); }
 }
 
 void MOProcessor::saveGlobal()
 {
     auto* o = new juce::DynamicObject();
     o->setProperty ("theme", lightTheme ? "light" : "dark");
+    o->setProperty ("anim", bgAnim);
+    o->setProperty ("react", bgReact);
     globalFile().replaceWithText (juce::JSON::toString (juce::var (o), true));
 }
 

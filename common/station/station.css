@@ -1,0 +1,86 @@
+/* ===== STATION SKIN · común a toda la serie STATION. Solo cambian --st-acc y las variantes de cada plugin =====
+   Fondo: el mismo JPG (degradados + grano) lo pinta el editor nativo y la web, así no hay corte con la barra de arrastre.
+   Encima van las manchas tornasoladas, que se mueven muy despacio y reaccionan al audio (station.js). */
+:root{--st-acc:@@ACC@@;--st-acc2:@@ACC2@@;--st-acc3:@@ACC3@@;--st-ink:#121015;
+ --bg1:#1a171e;--bg2:#121014;--pan:rgba(21,18,25,.8);--panb:rgba(237,233,242,.07);--w:#ede9f2;--mu:#9c94a8;
+ --q:#1d1a22;--qh:#27232d;--qt:#ede9f2;--qb:rgba(237,233,242,.08);--cell:rgba(237,233,242,.035);--track:rgba(237,233,242,.12);--arc:#ede9f2;--st-arc:#ede9f2;--st-track:rgba(237,233,242,.13);--st-disc:#1e1a23;
+ --grid:rgba(237,233,242,.07);--grid2:rgba(237,233,242,.16);--on:#ede9f2;--ont:#121015;--onb:transparent;
+ --h0:@@ACC@@;--h1:@@ACC@@;--h2:@@ACC2@@;--h3:@@ACC3@@;--wave:@@ACC@@;--ease:cubic-bezier(.22,1,.36,1)}
+html.light{--bg1:#ffffff;--bg2:#f1edf6;--pan:rgba(255,255,255,.78);--panb:rgba(18,16,21,.08);--w:#121015;--mu:#5f5869;
+ --q:#ffffff;--qh:#f1edf6;--qt:#121015;--qb:rgba(18,16,21,.1);--cell:rgba(18,16,21,.04);--track:rgba(18,16,21,.12);--arc:#121015;--st-arc:#121015;--st-track:rgba(18,16,21,.12);--st-disc:#ffffff;
+ --grid:rgba(18,16,21,.07);--grid2:rgba(18,16,21,.16);--on:#121015;--ont:#ffffff;
+ --h0:@@ACC3@@;--h1:@@ACC3@@;--h2:@@ACC3@@;--h3:@@ACC3@@;--wave:@@ACC3@@}
+html{background:#121014 url(station-bg.jpg) 0 0/100vw auto no-repeat!important}
+html.light{background:#f1edf6 url(station-bg-light.jpg) 0 0/100vw auto no-repeat!important}
+body{background:transparent!important;font-family:Nunito,-apple-system,BlinkMacSystemFont,system-ui,sans-serif!important}
+body::before,body::after{display:none!important}
+
+/* manchas */
+#st-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#st-bg .w{position:absolute;will-change:transform,opacity;transition:transform .12s linear,opacity .12s linear}
+#st-bg i{display:block;width:100%;height:100%;border-radius:50%;
+ background:radial-gradient(closest-side,#ff5a4e 0,#ff5a4e 16%,#ffb02e 30%,#59e08a 45%,#2bb8ff 60%,rgba(75,57,230,.75) 74%,rgba(75,57,230,0) 100%);
+ opacity:.55;animation:st-drift 84s var(--ease) infinite alternate;will-change:transform}
+#st-bg .w2 i{animation-duration:72s;animation-delay:-30s;opacity:.42}
+#st-bg .w3 i{animation-duration:96s;animation-delay:-55s;opacity:.3}
+html.light #st-bg i{opacity:.22}
+html.st-still #st-bg i{animation-play-state:paused}
+@keyframes st-drift{0%{transform:translate(0,0) rotate(0) scale(1)}35%{transform:translate(4%,-6%) rotate(40deg) scale(1.06)}70%{transform:translate(-5%,4%) rotate(110deg) scale(.95)}100%{transform:translate(3%,5%) rotate(160deg) scale(1.03)}}
+.stage,#wrap,.wrap{position:relative;z-index:1}
+
+/* paneles */
+.panel{background:var(--pan)!important;border:1px solid var(--panb)!important;border-radius:12px!important;box-shadow:none!important}
+
+/* botones callados */
+button:not(.seg button),.bpm,.swing,select.sel,.val,.bval,.ddb,.dd{background:var(--q)!important;color:var(--qt)!important;box-shadow:inset 0 0 0 1px var(--qb)!important}
+button:not(.seg button):hover,select.sel:hover{background:var(--qh)!important}
+.seg{background:var(--q)!important;box-shadow:inset 0 0 0 1px var(--qb)!important}
+.seg button{background:transparent!important;color:var(--mu)!important}
+.seg button:hover{color:var(--qt)!important}
+.tg.h,.tg.lk,.tg.m,.tg.s,button.ic,button.x,.dragb,button.tg,.lk{box-shadow:inset 0 0 0 1px var(--qb)!important}
+button.on,.seg button.on,button.tg.on,.hbox.on,.chip.cur,button.active,button.sel,.tr.on,.cap.wait,.cap.rec{background:var(--on)!important;color:var(--ont)!important;box-shadow:none!important}
+button:disabled{opacity:.35}
+select.sel{color:var(--qt)!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23ede9f2' stroke-width='1.5'/%3E%3C/svg%3E") right 10px center no-repeat,var(--q)!important}
+html.light select.sel{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23121015' stroke-width='1.5'/%3E%3C/svg%3E") right 10px center no-repeat,var(--q)!important}
+
+/* el botón principal: píldora blanca */
+#play,#load,#stop.stopb{background:#ffffff!important;color:var(--st-ink)!important;box-shadow:none!important;border-radius:999px!important}
+#play:hover,#load:hover,#stop.stopb:hover{background:#ece8f1!important}
+html.light #play,html.light #load,html.light #stop.stopb{background:var(--st-ink)!important;color:#fff!important}
+html.light #play:hover,html.light #load:hover,html.light #stop.stopb:hover{background:#2c2833!important}
+
+/* knobs: arco blanco y centro oscuro, sin brillo de color */
+.dial,.big{background:conic-gradient(from -135deg,var(--st-arc) calc(var(--p)*270deg),var(--st-track) calc(var(--p)*270deg) 270deg,transparent 270deg)!important}
+.dial::after,.big::after{background:var(--st-disc)!important;box-shadow:inset 0 0 0 1px var(--qb)!important}
+.dial .ind,.big .ind{background:var(--st-arc)!important}
+.big .bv{color:var(--w)!important;font-family:'JetBrains Mono',ui-monospace,monospace!important;font-weight:500!important}
+.dial.glow{box-shadow:none!important}
+.meter b,.strip b,.act b{background:var(--st-acc)!important}
+.dot{background:var(--st-acc)!important;box-shadow:none!important}
+html.light .meter b,html.light .strip b,html.light .act b,html.light .dot{background:var(--st-acc3)!important}
+
+/* textos */
+.kv,.val span,#bpmt,.bval{font-family:'JetBrains Mono',ui-monospace,monospace!important;font-variant-numeric:tabular-nums;font-weight:500!important;letter-spacing:0!important}
+.ptitle,.kl,.lbl,.fld,.ititle{font-weight:600!important;letter-spacing:.1em!important;color:var(--mu)!important}
+.hint{font-weight:600!important;color:var(--mu)!important}
+.chip{background:var(--st-acc)!important;color:var(--st-ink)!important;font-weight:700!important;box-shadow:none!important}
+html.light .chip{background:var(--st-acc3)!important}
+
+/* logo: nombre en Unbounded con el color del plugin */
+header .logo b,header .logo span{font-family:Unbounded,Nunito,sans-serif!important;font-weight:800!important;font-size:26px!important;letter-spacing:0!important;color:var(--st-acc)!important;line-height:1!important}
+html.light header .logo b,html.light header .logo span{color:var(--st-ink)!important}
+header .logo small{font-weight:600!important;letter-spacing:.16em!important;margin-top:4px!important;color:var(--mu)!important}
+
+/* ajustes y menús en oscuro */
+html:not(.light) .card{background:#19161d;color:#ede9f2;box-shadow:0 20px 50px rgba(0,0,0,.5),inset 0 0 0 1px rgba(237,233,242,.08)}
+html:not(.light) .card h3{color:#9c94a8}
+html:not(.light) .card .close{background:#26222c!important;color:#ede9f2!important}
+html:not(.light) .card .seg{background:#26222c!important}
+html:not(.light) .card .seg button{color:#9c94a8!important}
+html:not(.light) .card .seg button.on{background:#ede9f2!important;color:#121015!important}
+html:not(.light) .info{background:#221e27;color:#ede9f2}
+html:not(.light) .info span{color:#9c94a8}
+.st-row{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.st-row .seg button{width:72px}
+.st-row span{font-weight:600;font-size:12px}
+/* ===== fin STATION SKIN ===== */

@@ -18,3 +18,7 @@ out = src.replace('/*@@NUNITO@@*/', (root / 'common/nunito.css').read_text()).re
 assert '@@' not in out.replace('@@ ', ''), 'quedan marcas sin sustituir'
 (root / 'ui/index.html').write_text(out)
 print('ui/index.html', len(out) // 1024, 'KB')
+
+# Serie STATION: encima va la skin STATION (common/station/), con su fondo
+import subprocess, sys
+subprocess.run([sys.executable, str(root / 'common/station/apply.py'), 'roll', '668'], check=True)

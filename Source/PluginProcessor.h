@@ -65,6 +65,7 @@ public:
     std::function<void (const juce::String&)> onToast;
 
     bool lightTheme = false;
+    bool bgAnim = true, bgReact = true;   // STATION: Settings > BACKGROUND (globales)
     juce::String locks;                  // candados de RANDOMIZE (los guarda la interfaz con el proyecto)
     int stockIndex() const { return loadedStock; }
     void saveGlobal();

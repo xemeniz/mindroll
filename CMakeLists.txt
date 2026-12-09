@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(Mindroll VERSION 0.4.0)
+project(Mindroll VERSION 0.5.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -37,7 +37,7 @@ juce_add_plugin(Mindroll
     VST3_CATEGORIES Fx)
 
 # ui/index.html se genera con tools/build_ui.py (skin común + fuentes + marco embebidos)
-juce_add_binary_data(MoData SOURCES ui/index.html ui/frame.jpg common/Nunito-ExtraBold.ttf)
+juce_add_binary_data(MoData SOURCES ui/index.html common/Nunito-ExtraBold.ttf ui/station-bg.jpg ui/station-bg-light.jpg)
 
 target_sources(Mindroll PRIVATE
     Source/PluginProcessor.cpp
@@ -46,6 +46,8 @@ target_sources(Mindroll PRIVATE
     common/DragBar.cpp)
 
 target_include_directories(Mindroll PRIVATE common)
+
+target_include_directories(Mindroll PRIVATE common/station)
 
 target_compile_definitions(Mindroll PUBLIC
     JUCE_WEB_BROWSER=1

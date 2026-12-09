@@ -1,5 +1,6 @@
 #include "PluginEditor.h"
 #include "BinaryData.h"
+#include "StationNative.h"
 
 namespace
 {
@@ -9,6 +10,7 @@ namespace
     std::optional<juce::WebBrowserComponent::Resource> getResource (const juce::String& url)
     {
         const auto path = url.upToFirstOccurrenceOf ("?", false, false);
+        if (auto r = station::resource (path)) return r;
         if (path != "/" && path != "/index.html" && path.isNotEmpty())
             return std::nullopt;
         const auto* begin = reinterpret_cast<const std::byte*> (BinaryData::index_html);
@@ -20,10 +22,9 @@ namespace
 MOEditor::MOEditor (MOProcessor& p)
     : AudioProcessorEditor (&p), proc (p), bar (kSkin)
 {
-    frame = juce::ImageCache::getFromMemory (BinaryData::frame_jpg, BinaryData::frame_jpgSize);
     bar.font = juce::Typeface::createSystemTypefaceFor (BinaryData::NunitoExtraBold_ttf, BinaryData::NunitoExtraBold_ttfSize);
-    bar.label = "DRAG THE BUILD TO ABLETON";
-    bar.dropLabel = "DROP TO LOAD THE SOUND";
+    bar.label = "Drag the roll to Ableton";
+    bar.dropLabel = "Drop to load the sound";
 
     auto options = juce::WebBrowserComponent::Options{}
         .withNativeIntegrationEnabled()
@@ -62,6 +63,9 @@ MOEditor::MOEditor (MOProcessor& p)
         .withEventListener ("moSettings", [this] (const juce::var& v)
         {
             if (v.hasProperty ("theme")) proc.lightTheme = v.getProperty ("theme", "dark").toString() == "light";
+            bar.light = proc.lightTheme; bar.repaint();
+            if (v.hasProperty ("anim"))  proc.bgAnim  = (bool) v.getProperty ("anim", true);
+            if (v.hasProperty ("react")) proc.bgReact = (bool) v.getProperty ("react", true);
             repaint();
             proc.saveGlobal();
         });
@@ -90,6 +94,7 @@ MOEditor::MOEditor (MOProcessor& p)
     if (auto* c = getConstrainer()) c->setFixedAspectRatio (ratio);
     setSize (kW, kWebH + kBarH);
     bar.enabled = proc.hasBuild();
+    bar.light = proc.lightTheme;
     startTimerHz (30);
 }
 
@@ -107,15 +112,7 @@ void MOEditor::loadFile (const juce::File& f)
     if (err.isNotEmpty()) toast (err);
 }
 
-void MOEditor::paint (juce::Graphics& g)
-{
-    // El marco moteado sigue por detrás de la barra de arrastre, con su línea negra por fuera.
-    g.setImageResamplingQuality (juce::Graphics::highResamplingQuality);
-    if (frame.isValid()) g.drawImage (frame, getLocalBounds().toFloat(), juce::RectanglePlacement::fillDestination);
-    else g.fillAll (juce::Colour (0xff0b0a0e));
-    g.setColour (juce::Colours::black);
-    g.drawRect (getLocalBounds(), 3);
-}
+void MOEditor::paint (juce::Graphics& g) { station::paintBackground (g, getLocalBounds(), proc.lightTheme); }
 
 void MOEditor::resized()
 {
@@ -142,6 +139,8 @@ void MOEditor::sendSettings()
 {
     auto* o = new juce::DynamicObject();
     o->setProperty ("theme", proc.lightTheme ? "light" : "dark");
+    o->setProperty ("anim", proc.bgAnim);
+    o->setProperty ("react", proc.bgReact);
     o->setProperty ("standalone", proc.isStandalone());
     o->setProperty ("locks", proc.locks);
     emit ("moSettings", juce::var (o));

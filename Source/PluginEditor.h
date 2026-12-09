@@ -25,7 +25,6 @@ private:
 
     MOProcessor& proc;
     mind::DragBar bar;
-    juce::Image frame;
     std::unique_ptr<juce::WebBrowserComponent> web;
     std::unique_ptr<juce::FileChooser> chooser;
     juce::String lastState;
