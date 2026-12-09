@@ -4,7 +4,7 @@
   const C = window.STATION_CFG || {};
   const P = C.prefix;                      // 'mr', 'mk', 'mo'…
   const S = { anim: true, react: true };   // los guarda el plugin como ajuste global
-  let E = 0, target = 0, raf = 0, hitIdx = -1, hits = [], total = 0;
+  let E = 0, target = 0, raf = 0, hitIdx = -1, hits = [], total = 0, lastK = -1;
 
   // ---- engancha los eventos del plugin (el puente JUCE admite varios oyentes; así no cambia nada del plugin) ----
   const be = window.__JUCE__ && window.__JUCE__.backend;
@@ -41,6 +41,13 @@
         } else hitIdx = -1;
         kick();
       }
+    } else if (C.react === 'breath' && ev === 'brState') {
+      if (typeof v.gr === 'number') target = Math.min(1, v.gr * 0.7);
+      if (typeof v.kicks === 'number') { if (lastK >= 0 && v.kicks > lastK) E = Math.max(E, 0.9); lastK = v.kicks; }
+      kick();
+    } else if (C.react === 'verse' && ev === 'mvState') {
+      if (typeof v.swell === 'number') target = Math.min(1, v.swell);
+      kick();
     }
   }
 

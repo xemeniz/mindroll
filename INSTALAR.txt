@@ -1,12 +1,12 @@
-MINDROLL · Dj Nané — instalar en Mac (Apple Silicon)
+ROLL · Dj Nané — instalar en Mac (Apple Silicon)
 
 1) Abre la app Terminal (Cmd + Espacio, escribe "Terminal", Enter).
 2) Pega este bloque entero y pulsa Enter (si estás en la carpeta Descargas):
 
-cd ~/Downloads/MINDROLL && mkdir -p ~/Library/Audio/Plug-Ins/VST3 ~/Library/Audio/Plug-Ins/Components && rm -rf ~/Library/Audio/Plug-Ins/VST3/MINDROLL.vst3 ~/Library/Audio/Plug-Ins/Components/MINDROLL.component /Applications/MINDROLL.app && cp -R MINDROLL.vst3 ~/Library/Audio/Plug-Ins/VST3/ && cp -R MINDROLL.component ~/Library/Audio/Plug-Ins/Components/ && cp -R MINDROLL.app /Applications/ && xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/MINDROLL.vst3 ~/Library/Audio/Plug-Ins/Components/MINDROLL.component /Applications/MINDROLL.app && killall -9 AudioComponentRegistrar 2>/dev/null; echo "INSTALADO OK"
+cd ~/Downloads/ROLL && mkdir -p ~/Library/Audio/Plug-Ins/VST3 ~/Library/Audio/Plug-Ins/Components && rm -rf ~/Library/Audio/Plug-Ins/VST3/ROLL.vst3 ~/Library/Audio/Plug-Ins/Components/ROLL.component /Applications/ROLL.app && cp -R ROLL.vst3 ~/Library/Audio/Plug-Ins/VST3/ && cp -R ROLL.component ~/Library/Audio/Plug-Ins/Components/ && cp -R ROLL.app /Applications/ && xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/ROLL.vst3 ~/Library/Audio/Plug-Ins/Components/ROLL.component /Applications/ROLL.app && killall -9 AudioComponentRegistrar 2>/dev/null; echo "INSTALADO OK"
 
 3) En Ableton: Preferencias > Plug-ins > "Rescan".
-4) En el navegador de Ableton: Plug-ins > Dj Nane > MINDROLL. Ponlo en la pista de la vocal (es un efecto: la vocal pasa tal cual).
+4) En el navegador de Ableton: Plug-ins > Dj Nane > ROLL. Ponlo en la pista de la vocal (es un efecto: la vocal pasa tal cual).
 
 Cómo se usa:
  a) Suelta un one-shot o un trozo de vocal, o pulsa CAPTURE con la canción en marcha: graba el siguiente tiempo de la pista.

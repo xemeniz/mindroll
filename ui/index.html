@@ -134,7 +134,7 @@ header .logo small{display:block;font-size:9.5px!important;font-weight:600!impor
 header .hr{margin-left:auto}
 /* ===== fin MIND SKIN ===== */
 
-/* MINDROLL 0.4: menús, candados y columna END */
+/* ROLL 0.4: menús, candados y columna END */
 .hl .vsep{height:26px;align-self:center}
 .val.pre{width:200px;justify-content:space-between;padding:0 12px;cursor:pointer;font-weight:800}
 .val.pre span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.06em}
@@ -159,7 +159,7 @@ html.light .menu{background:#fff}
 .seg.g2 button{width:95px}
 .landb{width:112px}
 
-/* MINDROLL: la barra de arrastre (nativa) va debajo, dentro del mismo marco */
+/* ROLL: la barra de arrastre (nativa) va debajo, dentro del mismo marco */
 body::after{border-bottom:0}
 .seg button,.card .close,.card .seg{box-shadow:none!important}
 </style>
@@ -183,7 +183,7 @@ button:active:not(:disabled){transform:scale(.97)!important}
 button{font-weight:700;letter-spacing:.04em}
 button:disabled{opacity:.35}
 small.none,.none{font-style:normal}
-/* MINDROLL: el marco de la web se dibuja con la misma escala y recorte que el nativo (ventana 1038 x 668, foto 3:2) */
+/* ROLL: el marco de la web se dibuja con la misma escala y recorte que el nativo (ventana 1038 x 668, foto 3:2) */
 html{background-size:100vw auto!important;background-position:0 -1.156vw!important}
 /* ===== fin UNSLOP PASS ===== */
 </style>
@@ -236,7 +236,7 @@ button:not(.seg button):hover,select.sel:hover{background:var(--qh)!important}
 .seg button{background:transparent!important;color:var(--mu)!important}
 .seg button:hover{color:var(--qt)!important}
 .tg.h,.tg.lk,.tg.m,.tg.s,button.ic,button.x,.dragb,button.tg,.lk{box-shadow:inset 0 0 0 1px var(--qb)!important}
-button.on,.seg button.on,button.tg.on,.hbox.on,.chip.cur,button.active,button.sel,.tr.on,.cap.wait,.cap.rec{background:var(--on)!important;color:var(--ont)!important;box-shadow:none!important}
+html button.on,html .seg button.on,html button.tg.on,html .hbox.on,html .chip.cur,html button.active,html button.sel,html .tr.on,html .cap.wait,html .cap.rec{background:var(--on)!important;color:var(--ont)!important;box-shadow:none!important}
 button:disabled{opacity:.35}
 select.sel{color:var(--qt)!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23ede9f2' stroke-width='1.5'/%3E%3C/svg%3E") right 10px center no-repeat,var(--q)!important}
 html.light select.sel{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23121015' stroke-width='1.5'/%3E%3C/svg%3E") right 10px center no-repeat,var(--q)!important}
@@ -291,7 +291,7 @@ window.STATION_CFG={"prefix": "mo", "react": "roll", "blobs": [["calc(100% - 310
   const C = window.STATION_CFG || {};
   const P = C.prefix;                      // 'mr', 'mk', 'mo'…
   const S = { anim: true, react: true };   // los guarda el plugin como ajuste global
-  let E = 0, target = 0, raf = 0, hitIdx = -1, hits = [], total = 0;
+  let E = 0, target = 0, raf = 0, hitIdx = -1, hits = [], total = 0, lastK = -1;
 
   // ---- engancha los eventos del plugin (el puente JUCE admite varios oyentes; así no cambia nada del plugin) ----
   const be = window.__JUCE__ && window.__JUCE__.backend;
@@ -328,6 +328,13 @@ window.STATION_CFG={"prefix": "mo", "react": "roll", "blobs": [["calc(100% - 310
         } else hitIdx = -1;
         kick();
       }
+    } else if (C.react === 'breath' && ev === 'brState') {
+      if (typeof v.gr === 'number') target = Math.min(1, v.gr * 0.7);
+      if (typeof v.kicks === 'number') { if (lastK >= 0 && v.kicks > lastK) E = Math.max(E, 0.9); lastK = v.kicks; }
+      kick();
+    } else if (C.react === 'verse' && ev === 'mvState') {
+      if (typeof v.swell === 'number') target = Math.min(1, v.swell);
+      kick();
     }
   }
 
@@ -401,7 +408,7 @@ window.STATION_CFG={"prefix": "mo", "react": "roll", "blobs": [["calc(100% - 310
   <div class="val" id="bpmv" data-tip="Tempo of the build. It follows Ableton; in the standalone app drag it up and down"><small>BPM</small><span id="bpmt">124</span></div>
   <span class="hint" id="bpmh">from Ableton</span>
   <div class="vsep"></div>
-  <div class="val pre" id="pre" data-tip="Presets: a speed line, gate, pitch, filter and end. They change the sound only if you are using one of the MINDROLL sounds"><span id="pret">CLASSIC ROLL</span></div>
+  <div class="val pre" id="pre" data-tip="Presets: a speed line, gate, pitch, filter and end. They change the sound only if you are using one of the ROLL sounds"><span id="pret">CLASSIC ROLL</span></div>
   <button id="rand" data-tip="RANDOMIZE everything that is not locked. Lock what you like with the small locks">RANDOM</button>
  </div>
  <div class="hr">
@@ -418,7 +425,7 @@ window.STATION_CFG={"prefix": "mo", "react": "roll", "blobs": [["calc(100% - 310
    <div class="empty" id="empty"><b>DROP A SOUND HERE</b><span class="hint">or pick one in SOUNDS, or capture it from the track</span></div></div>
   <div class="btns3">
    <button id="load" data-tip="Load a sound: a one-shot, a vocal, anything">LOAD</button>
-   <button id="sounds" data-tip="MINDROLL sounds: snare, clap, kick, stab, vox, blip, laser and noise">SOUNDS</button>
+   <button id="sounds" data-tip="ROLL sounds: snare, clap, kick, stab, vox, blip, laser and noise">SOUNDS</button>
    <button class="cap" id="cap" data-tip="CAPTURE: grabs a sound from the track the plugin is on. Press it, play the song and it records the next beat">CAPTURE</button>
   </div>
   <div class="hint" id="shint">Drag the handles to choose the part that plays.</div>
@@ -457,10 +464,10 @@ window.STATION_CFG={"prefix": "mo", "react": "roll", "blobs": [["calc(100% - 310
   <b>3. Draw the speed</b><br><span>The line sets how fast the slice repeats, from 1/2 up to 1/64. It is not locked to the grid: the roll drifts off the beat as it speeds up. Drag the points, click the line to add one, double-click to remove it. LINEAR, EXPO and LATE are starting shapes.</span><br>
   <b>4. Shape the sound</b><br><span>LENGTH from 1 to 32 bars. GATE START and END set how much of the slice plays on each hit. PITCH and FILTER rise to the drop. REVERSE turns the last hit around. END GAP leaves a silence before the drop; TAIL CUT stops dead, RING lets the last hit sound out.</span><br>
   <b>Land on the drop</b><br><span>With LAND on, the roll still drifts in the middle but is stretched so the next hit falls exactly on the drop. The end of the clip is the drop.</span><br>
-  <b>Presets and RANDOM</b><br><span>Presets set the line, gate, pitch, filter and end (and the sound, if you use a MINDROLL sound). RANDOM changes everything that is not locked.</span><br>
+  <b>Presets and RANDOM</b><br><span>Presets set the line, gate, pitch, filter and end (and the sound, if you use a ROLL sound). RANDOM changes everything that is not locked.</span><br>
   <b>5. Listen and drag</b><br><span>PLAY / PAUSE (or the space bar) and STOP. Drag the bar at the bottom into Ableton and put the clip right before the drop.</span></div>
  <h3>INFO</h3>
- <div class="info">MINDROLL<br><span>Series</span> STATION<br><span>Version</span> <b id="ver"></b><br><span>Created by</span> Dj Nan&#233;</div>
+ <div class="info">ROLL<br><span>Series</span> STATION<br><span>Version</span> <b id="ver"></b><br><span>Created by</span> Dj Nan&#233;</div>
 </div></div>
 <div id="toast"></div>
 <div class="tip" id="tip"></div>
@@ -487,7 +494,7 @@ let toastT=null;function toast(m){const t=$('#toast');t.textContent=m;t.classLis
 const P={len:2,sstart:0,send:1,gate0:.35,gate1:1,pitch:0,filter:.5,reverse:0,land:1,gap:0,tail:0,stock:1,sbpm:124};
 const STOCK=['CUSTOM','SNARE','CLAP','KICK','STAB','VOX','BLIP','LASER','NOISE'];
 const GAPS=['OFF','1/8','1/4','1/2'],GAPB=[0,.5,1,2];
-// Presets propios de MINDROLL: línea, gate, pitch, filtro, final y el sonido de serie que mejor le va
+// Presets propios de ROLL: línea, gate, pitch, filtro, final y el sonido de serie que mejor le va
 const PRESETS=[
  ['CLASSIC ROLL',[[0,.2],[.55,.36],[1,.85]],.35,1,0,.5,0,0,0,1],
  ['SLOW BURN',[[0,.12],[.6,.3],[1,.8]],.25,.9,5,.7,0,0,0,2],
@@ -584,7 +591,7 @@ function applyPreset(i){const q=PRESETS[i];pushUndo();LINE=q[1].map(p=>p.slice()
  if(P.stock>0&&P.stock!==q[9])pickSound(q[9],true);closeMenus();paint()}
 function pickSound(i,noUndo){if(!noUndo)pushUndo();setG('stock',i);setG('sstart',0);setG('send',1);closeMenus();if(!PLUGIN)demoSource(STOCK[i]);paint()}
 (function(){const m=$('#premenu');m.innerHTML='<div class="mh">PRESETS</div>';PRESETS.forEach((q,i)=>{const b=el('button','',q[0]);b.dataset.i=i;b.onclick=()=>applyPreset(i);m.appendChild(b)});
- const s=$('#sndmenu');s.innerHTML='<div class="mh">MINDROLL SOUNDS</div>';STOCK.forEach((n,i)=>{if(!i)return;const b=el('button','',n);b.dataset.i=i;b.onclick=()=>pickSound(i);s.appendChild(b)})})();
+ const s=$('#sndmenu');s.innerHTML='<div class="mh">ROLL SOUNDS</div>';STOCK.forEach((n,i)=>{if(!i)return;const b=el('button','',n);b.dataset.i=i;b.onclick=()=>pickSound(i);s.appendChild(b)})})();
 $('#pre').onclick=()=>{paintMenus();openMenu('#premenu',$('#pre'))};
 $('#sounds').onclick=()=>{paintMenus();openMenu('#sndmenu',$('#sounds'))};
 function paintMenus(){const pm=presetMatch();$('#premenu').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.i===pm));

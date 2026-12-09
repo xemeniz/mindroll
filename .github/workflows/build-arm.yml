@@ -1,4 +1,4 @@
-name: Build MINDROLL (macOS arm64, respaldo)
+name: Build ROLL (macOS arm64, respaldo)
 
 on:
   workflow_dispatch:
@@ -25,25 +25,25 @@ jobs:
       - name: Empaquetar y firmar (ad-hoc)
         run: |
           ART="build/Mindroll_artefacts/Release"
-          OUT="dist/MINDROLL"
+          OUT="dist/ROLL"
           mkdir -p "$OUT"
-          cp -R "$ART/VST3/MINDROLL.vst3" "$OUT/"
-          cp -R "$ART/AU/MINDROLL.component" "$OUT/"
-          codesign --force --deep -s - "$OUT/MINDROLL.vst3"
-          codesign --force --deep -s - "$OUT/MINDROLL.component"
-          cp -R "$ART/Standalone/MINDROLL.app" "$OUT/"
-          codesign --force --deep -s - "$OUT/MINDROLL.app"
+          cp -R "$ART/VST3/ROLL.vst3" "$OUT/"
+          cp -R "$ART/AU/ROLL.component" "$OUT/"
+          codesign --force --deep -s - "$OUT/ROLL.vst3"
+          codesign --force --deep -s - "$OUT/ROLL.component"
+          cp -R "$ART/Standalone/ROLL.app" "$OUT/"
+          codesign --force --deep -s - "$OUT/ROLL.app"
           cp INSTALAR.txt "$OUT/"
-          cd dist && ditto -c -k --keepParent "MINDROLL" "MINDROLL-mac.zip"
+          cd dist && ditto -c -k --keepParent "ROLL" "ROLL-mac.zip"
 
       - name: Publicar descarga
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           VER=$(sed -n 's/^project(Mindroll VERSION \([0-9.]*\)).*/\1/p' CMakeLists.txt)
-          gh release create "v${VER}-arm${{ github.run_number }}" "dist/MINDROLL-mac.zip" \
-            --title "MINDROLL v${VER} (arm64, build ${{ github.run_number }})" \
-            --notes "Descarga MINDROLL-mac.zip y sigue INSTALAR.txt (Mac Apple Silicon)."
+          gh release create "v${VER}-arm${{ github.run_number }}" "dist/ROLL-mac.zip" \
+            --title "ROLL v${VER} (arm64, build ${{ github.run_number }})" \
+            --notes "Descarga ROLL-mac.zip y sigue INSTALAR.txt (Mac Apple Silicon)."
 
       - name: Guardar log si falla
         if: failure()

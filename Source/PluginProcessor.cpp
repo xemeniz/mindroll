@@ -282,7 +282,7 @@ juce::String MOProcessor::loadBytes (const juce::MemoryBlock& mb, const juce::St
 {
     juce::AudioFormatManager fm; fm.registerBasicFormats();
     std::unique_ptr<juce::AudioFormatReader> r (fm.createReaderFor (std::make_unique<juce::MemoryInputStream> (mb, false)));
-    if (r == nullptr) return "That file is not audio MINDROLL can read";
+    if (r == nullptr) return "That file is not audio ROLL can read";
     const int len = (int) juce::jmin<juce::int64> (r->lengthInSamples, (juce::int64) (r->sampleRate * 10.0));
     if (len <= 16) return "That file is empty";
     juce::AudioBuffer<float> b ((int) juce::jlimit (1u, 2u, r->numChannels), len);
@@ -345,7 +345,7 @@ juce::File MOProcessor::exportBuild()
     if (build == nullptr) return {};
     const auto s = settings();
     auto base = sourceName.isNotEmpty() ? sourceName : juce::String ("sound");
-    auto dir = juce::File::getSpecialLocation (juce::File::userMusicDirectory).getChildFile ("MINDROLL").getChildFile ("Drag");
+    auto dir = juce::File::getSpecialLocation (juce::File::userMusicDirectory).getChildFile ("ROLL").getChildFile ("Drag");
     dir.createDirectory();
     auto f = dir.getChildFile (juce::File::createLegalFileName (base + "_ROLL_" + juce::String (s.bars) + "BAR_"
                                                                 + juce::String (juce::roundToInt (build->bpm)) + "BPM.wav"));
